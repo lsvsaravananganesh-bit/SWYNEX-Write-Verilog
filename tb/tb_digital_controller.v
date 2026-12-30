@@ -10,7 +10,7 @@ module tb_digital_controller;
     );
 
     task check_case;
-        input [7:0] case_id;
+        input [8*24-1:0] case_id;
         input r, en, a, b, expected;
         begin
             reset=r; enable=en; input_a=a; input_b=b;
