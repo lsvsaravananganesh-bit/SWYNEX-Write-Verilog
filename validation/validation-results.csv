@@ -1,0 +1,5 @@
+test_id,description,reset,enable,input_a,input_b,expected_result,logic_review_result,status,evidence
+T08,Normal active case,0,1,1,1,1,1,Logic-reviewed; simulator run required,Testbench check_case T08
+T07,Enable high with input_b low,0,1,1,0,0,0,Logic-reviewed; simulator run required,Testbench check_case T07
+T16,Reset asserted with other inputs high,1,1,1,1,0,0,Logic-reviewed; simulator run required,Testbench check_case T16
+MISSING_INPUT,Unknown input_a,0,1,X,1,X,X,Logic-reviewed; simulator run required,Four-state X propagation check
