@@ -1,48 +1,58 @@
 # SWYNEX VLSI Design Internship — Task 02: Write Verilog
 
 ## Objective
-Implement a small synthesizable digital logic controller from the supplied practice dataset.
+Implement a small synthesizable digital controller from the supplied fictional practice dataset.
 
-## Dataset and workflow
-- `data/practice-data-original.csv`: preserved original 16-row dataset.
-- `data/practice-data-working.csv`: unchanged working copy.
-- `data/data-dictionary.csv`: field definitions.
-- The dataset fields are `case_id`, `reset`, `enable`, `input_a`, `input_b`, and `expected_output`.
+## Input files and original-to-output workflow
+1. Read `data/practice-data-original.csv` and `data/data-dictionary.csv`.
+2. Preserve the original input unchanged.
+3. Create/use `data/practice-data-working.csv` as a separate working copy. It retains the same six fields and 16 records.
+4. Derive the Boolean expression from the expected outputs; see `docs/logic-and-assumptions.md`.
+5. Implement the synthesizable module in `rtl/digital_controller.v`.
+6. Verify all 16 supplied rows and the two additional edge-condition checks using `tb/tb_digital_controller.v`.
+7. Record real observed results and attach the simulator transcript/waveform in the validation evidence after running the simulation.
 
-## Logic inference
-The output is 1 only for T08: reset=0, enable=1, input_a=1, input_b=1.
-Boolean equation:
-
+## Derived logic
 `output_y = (~reset) & enable & input_a & input_b`
 
-Reset is treated as active-high because all supplied records with reset=1 expect output 0. No clock is present in the supplied fields, so the RTL is combinational; no sequential behavior is invented.
+The output is 1 only for T08 (reset=0, enable=1, input_a=1, input_b=1). Reset is interpreted as active-high because every supplied row with reset=1 expects output 0. No clock is supplied in the dataset, so the RTL is combinational.
 
-## Project files
-- `rtl/digital_controller.v` — synthesizable RTL module.
-- `tb/tb_digital_controller.v` — testbench for all 16 supplied records plus an unknown-input case.
-- `data/` — source dataset and field dictionary.
-- `validation/` — validation matrix and reusable template.
-- `docs/logic-and-assumptions.md` — Boolean equation, truth table, assumptions.
+## Repository structure
+- `rtl/digital_controller.v` — synthesizable Verilog RTL.
+- `tb/tb_digital_controller.v` — self-checking testbench: 16 supplied records + missing-input and constraint-violation checks.
+- `data/practice-data-original.csv` — original 16-row input.
+- `data/practice-data-working.csv` — separate unchanged working copy.
+- `data/data-dictionary.csv` — supplied field names and meanings.
+- `validation/validation-template.csv` — supplied validation-template structure (same headings and three scenario rows).
+- `validation/validation-results.csv` — expected results and pending observed results; do not mark as passed before running a simulator.
+- `docs/logic-and-assumptions.md` — equation, truth table, assumptions and validation scenarios.
 
 ## Run with Icarus Verilog
+From the repository root:
+
 ```bash
 iverilog -g2012 -o sim.out rtl/digital_controller.v tb/tb_digital_controller.v
 vvp sim.out
 ```
 
-## Run with Vivado
+Expected summary if the testbench passes: `TOTAL PASS=18 FAIL=0`. This is an expected testbench outcome, not a claimed simulation result.
+
+## Run with Xilinx Vivado
 1. Create an RTL project.
 2. Add `rtl/digital_controller.v` as a design source.
 3. Add `tb/tb_digital_controller.v` as a simulation source.
-4. Set `tb_digital_controller` as simulation top.
-5. Run Behavioral Simulation and inspect the PASS/FAIL messages.
+4. Set `tb_digital_controller` as the simulation top.
+5. Run **Run Simulation → Run Behavioral Simulation**.
+6. Check the Tcl console for each PASS/FAIL line and the final summary.
+7. Save a waveform screenshot and the console transcript under `evidence/` (create the folder) and update `validation/validation-results.csv` with the actual observed values.
 
-Expected testbench summary: 17 PASS, 0 FAIL. This is the expected result from the included checks, not a claimed simulator transcript.
+## Validation honesty
+The 16 dataset cases have been checked against the Boolean expression during preparation. The two four-state edge checks are included in the testbench. **No simulator execution or waveform capture is claimed by this repository update.** The observed-result, pass/fail and evidence fields remain pending until you run Vivado or Icarus Verilog.
 
-## Validation status
-The Boolean expression has been checked against the supplied 16 rows: T08 evaluates to 1 and the other 15 rows evaluate to 0. The testbench includes a four-state unknown-input test.
-
-**Important:** The simulator was not run while preparing this repository update. Run the testbench and capture actual console output or waveform evidence before submission. The CSV status values are explicitly marked logic-reviewed, simulator run required.
-
-## Reproducibility and limitations
-The project uses plain Verilog, CSV, and Markdown. It requires no external libraries or credentials. The task data does not specify clocking, timing constraints, or physical implementation targets, so these have not been assumed.
+## Assumptions and limitations
+- Normal inputs are one-bit binary values.
+- Reset is active-high; enable is active-high.
+- No clock, timing constraints, target FPGA, or physical implementation requirements are specified in the supplied Task 02 inputs.
+- The Z stimulus is an extra synthetic constraint-violation check, not a row from the original dataset.
+- This repository addresses Task 02 (Write Verilog); SWYNEX lists simulation and timing documentation as later tasks.
+- Only fictional practice data is used. No credentials or personal information are included.
