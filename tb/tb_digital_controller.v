@@ -25,8 +25,26 @@ module tb_digital_controller;
         end
     endtask
 
+    task check_unknown;
+        input [8*24-1:0] case_id;
+        input a_value;
+        begin
+            reset=0; enable=1; input_a=a_value; input_b=1;
+            #5;
+            if (output_y === 1'bx) begin
+                $display("PASS %0s expected=X observed=X",case_id);
+                pass_count=pass_count+1;
+            end else begin
+                $display("FAIL %0s expected=X observed=%b",case_id,output_y);
+                fail_count=fail_count+1;
+            end
+        end
+    endtask
+
     initial begin
         pass_count=0; fail_count=0;
+
+        // Exhaustive replay of all 16 supplied practice-data.csv records.
         check_case("T01",0,0,0,0,0);
         check_case("T02",0,0,0,1,0);
         check_case("T03",0,0,1,0,0);
@@ -44,16 +62,12 @@ module tb_digital_controller;
         check_case("T15",1,1,1,0,0);
         check_case("T16",1,1,1,1,0);
 
-        // Unknown input test: with other conditions true, X propagates.
-        reset=0; enable=1; input_a=1'bx; input_b=1;
-        #5;
-        if ((^output_y) === 1'bx) begin
-            $display("PASS MISSING_INPUT expected=X observed=X");
-            pass_count=pass_count+1;
-        end else begin
-            $display("FAIL MISSING_INPUT expected=X observed=%b",output_y);
-            fail_count=fail_count+1;
-        end
+        // Missing/unknown input case: X is not silently replaced by 0.
+        check_unknown("MISSING_INPUT",1'bx);
+
+        // Constraint violation: inputs are specified as binary 0/1;
+        // Z is deliberately injected and should propagate as unknown X.
+        check_unknown("CONSTRAINT_VIOLATION",1'bz);
 
         $display("TOTAL PASS=%0d FAIL=%0d",pass_count,fail_count);
         if (fail_count==0) $display("RESULT: ALL TESTS PASSED");
