@@ -1,0 +1,5 @@
+test_id,description,expected_result,observed_result,evidence,review_status
+T08,Normal active case,1,1,See testbench output,Simulator run required
+T07,Enable high with input_b low,0,0,See testbench output,Simulator run required
+T16,Reset asserted,0,0,See testbench output,Simulator run required
+MISSING_INPUT,Unknown input_a,X,X,See testbench output,Simulator run required
